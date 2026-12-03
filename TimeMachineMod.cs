@@ -234,10 +234,11 @@ public class TimeMachineMod : BloonsTD6Mod
 
         if (saveModel == null) return;
 
+        MatchDamageSnapshots.Save(saveModel, InGame.Bridge.Simulation);
         var text = JsonConvert.SerializeObject(saveModel, Settings);
         var bytes = Encoding.UTF8.GetBytes(text);
 
-        using var outputStream = new MemoryStream(bytes);
+        using var outputStream = new MemoryStream();
         using (var zlibStream = new ZLibStream(outputStream, CompressionMode.Compress))
         {
             zlibStream.Write(bytes, 0, bytes.Length);
@@ -299,8 +300,10 @@ public class TimeMachineMod : BloonsTD6Mod
             return;
         }
 
+        var damageMetadata = saveModel.metaData;
         InGame.Bridge.ExecuteContinueFromCheckpoint(InGame.Bridge.GetInputId(), new KonFuze(), ref saveModel,
             true, false);
+        MatchDamageSnapshots.Restore(damageMetadata, InGame.Bridge.Simulation);
         var artifactManager = InGame.Bridge.Simulation.artifactManager;
         switch (InGame.instance.GameType)
         {
