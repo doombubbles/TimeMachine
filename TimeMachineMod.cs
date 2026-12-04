@@ -20,7 +20,7 @@ using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame.RightMenu;
 using Il2CppAssets.Scripts.Unity.UI_New.Popups;
 using Il2CppAssets.Scripts.Utils;
-using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppAssets.Scripts.Unity.Bridge;
 using Il2CppNewtonsoft.Json;
 using MelonLoader;
 using TimeMachine;
@@ -84,6 +84,8 @@ public class TimeMachineMod : BloonsTD6Mod
     public static string SavesFolder =>
         Path.Combine(Game.instance.playerService.configuration.playerDataRootPath, SavesFolderName,
             Game.Player.Data.ownerID ?? "");
+
+    internal const string AnalyticsSessionKey = "TimeMachine_AnalyticsSession";
 
     internal static readonly JsonSerializerSettings Settings = new()
     {
@@ -234,10 +236,15 @@ public class TimeMachineMod : BloonsTD6Mod
 
         if (saveModel == null) return;
 
+        if (InGame.Bridge.Simulation.analyticsTrackerSimManager?.AnalyticsTracker?.sessionInfo is { } session)
+        {
+            saveModel.metaData[AnalyticsSessionKey] = JsonConvert.SerializeObject(session, Settings);
+        }
+
         var text = JsonConvert.SerializeObject(saveModel, Settings);
         var bytes = Encoding.UTF8.GetBytes(text);
 
-        using var outputStream = new MemoryStream(bytes);
+        using var outputStream = new MemoryStream();
         using (var zlibStream = new ZLibStream(outputStream, CompressionMode.Compress))
         {
             zlibStream.Write(bytes, 0, bytes.Length);
@@ -299,8 +306,22 @@ public class TimeMachineMod : BloonsTD6Mod
             return;
         }
 
+        AnalyticsGameSessionInfo? session = null;
+        if (saveModel.metaData?.TryGetValue(AnalyticsSessionKey, out var sessionJson) == true)
+        {
+            saveModel.metaData.Remove(AnalyticsSessionKey);
+            session = JsonConvert.DeserializeObject<AnalyticsGameSessionInfo>(sessionJson, Settings);
+        }
+
         InGame.Bridge.ExecuteContinueFromCheckpoint(InGame.Bridge.GetInputId(), new KonFuze(), ref saveModel,
             true, false);
+
+        if (session != null && InGame.Bridge.Simulation.analyticsTrackerSimManager?.AnalyticsTracker is { } tracker)
+        {
+            tracker.Load(session);
+            if (!string.IsNullOrEmpty(saveModel.savedMapsId)) tracker.Save(saveModel.savedMapsId);
+        }
+
         var artifactManager = InGame.Bridge.Simulation.artifactManager;
         switch (InGame.instance.GameType)
         {

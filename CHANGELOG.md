@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Improved the handling of saving/loading the Analytics Session so the data stays accurate for the real match timeline
+
 ## [1.1.7] - 2026-08-06
 
 - Fixed for BTD6 v56
