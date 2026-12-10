@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.8] - 2026-12-09
+
 - Improved the handling of saving/loading the Analytics Session so the data stays accurate for the real match timeline
 
 ## [1.1.7] - 2026-08-06
@@ -85,7 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial Release
 
-[unreleased]: https://github.com/doombubbles/TimeMachine/compare/1.1.7...HEAD
+[unreleased]: https://github.com/doombubbles/TimeMachine/compare/1.1.8...HEAD
+[1.1.8]: https://github.com/doombubbles/TimeMachine/compare/1.1.7...1.1.8
 [1.1.7]: https://github.com/doombubbles/TimeMachine/compare/1.1.6...1.1.7
 [1.1.6]: https://github.com/doombubbles/TimeMachine/compare/1.1.6...1.1.6
 [1.1.6]: https://github.com/doombubbles/TimeMachine/compare/1.1.5...1.1.6

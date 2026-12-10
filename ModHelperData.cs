@@ -2,8 +2,8 @@ namespace TimeMachine;
 
 public static class ModHelperData
 {
-    public const string WorksOnVersion = "56.0";
-    public const string Version = "1.1.7";
+    public const string WorksOnVersion = "58.1";
+    public const string Version = "1.1.8";
     public const string Name = "Time Machine";
 
     public const string Description =
